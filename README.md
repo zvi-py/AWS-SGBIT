@@ -84,7 +84,7 @@ All club metadata below must be consistently reflected across the website and re
 | **Official Establishment Date** | 1 January 2027 |
 | **Target Launch Readiness** | 30 December 2026 |
 | **Global Leader / Super Admin** | **Zaveriya Mulla** |
-| **Core Team Members / Operational Admins** | **Ayman**, **Amol** |
+| **Core Team Members / Operational Admins** | **Ayman Dehalvi**, **Amol Kumbhar** |
 | **Tagline** | `Learn. Build. Grow. Connect.` |
 | **Suggested Hero Headline** | `BUILD. INNOVATE. CONNECT.` |
 | **Official AWS Builder Invite** | https://builder.aws.com?inviteId=ea5a136f-1d37-4ed6-bb52-fd5e02a9604a |
@@ -126,7 +126,7 @@ flowchart TB
 
     subgraph AdminPortal["Administrator Control Plane"]
         Super["Super Admin (Zaveriya Mulla)<br/>Full System, RBAC, Config, Templates, Audit"]
-        Ops["Operational Admins (Ayman & Amol)<br/>Reviews, Approvals, Campaigns, Events"]
+        Ops["Operational Admins (Ayman Dehalvi & Amol Kumbhar)<br/>Reviews, Approvals, Campaigns, Events"]
         Analytics["Real-Time Analytics & Audit Logs"]
     end
 
@@ -187,8 +187,8 @@ flowchart TB
 
 ### Core Team Roster
 - **Global Leader:** Zaveriya Mulla
-- **Core Team Member:** Ayman
-- **Core Team Member:** Amol
+- **Core Team Member:** Ayman Dehalvi
+- **Core Team Member:** Amol Kumbhar
 
 ### Editable Team Management
 All team profiles must be editable directly from the **Super Admin Dashboard** without requiring code changes, supporting:
@@ -602,7 +602,7 @@ Dedicated public/member resource hub linking to official **AWS Builder Center** 
 
 All permissions **must be enforced on the backend** (API/database middleware), never solely by hiding frontend UI elements.
 
-| Capability | Admin 1 — Super Admin<br/>(**Zaveriya Mulla**) | Admin 2<br/>(**Ayman**) | Admin 3<br/>(**Amol**) |
+| Capability | Admin 1 — Super Admin<br/>(**Zaveriya Mulla**) | Admin 2<br/>(**Ayman Dehalvi**) | Admin 3<br/>(**Amol Kumbhar**) |
 |---|:---:|:---:|:---:|
 | View & review membership applications | Full | Operational | Operational |
 | Approve / reject / request info on applications | Full | Operational | Operational |
@@ -616,7 +616,7 @@ All permissions **must be enforced on the backend** (API/database middleware), n
 | Manage rewards & assist with claims | Full | Assist | Assist |
 | Campaign & Share & Earn template management | Full | — | — |
 | Team profile & website configuration | Full | — | — |
-| Create admins & modify Ayman/Amol permissions | Full | **Blocked** | **Blocked** |
+| Create admins & modify Ayman Dehalvi/Amol Kumbhar permissions | Full | **Blocked** | **Blocked** |
 | Remove Super Admin / transfer ownership | — (Owner) | **Strictly Blocked** | **Strictly Blocked** |
 | Restricted security settings & system audit logs | Full | **Blocked** (unless explicitly authorised) | **Blocked** (unless explicitly authorised) |
 
@@ -734,7 +734,7 @@ Each phase must be tested and verified before advancing to the next:
 - **Phase 2 — Membership:** Application review queue, admin approval workflow, auto-generated digital membership cards with QR verification, and member dashboard.
 - **Phase 3 — Gamification:** Configurable points engine, Earn Points page, submission/approval workflow, referral tracking with milestones, and dynamic leaderboards.
 - **Phase 4 — Share & Earn Studio:** 14-template library, auto-personalisation, Instagram Story (`1080 × 1920`) & LinkedIn creators, 8 backgrounds, caption generator, PNG/MP4 exports, and proof submission.
-- **Phase 5 — Administration:** Super Admin (`Zaveriya Mulla`), `Ayman`, and `Amol` RBAC dashboards, campaign & January 2027 calendar management, events/workshops with QR attendance, rewards, real-time analytics, and notifications.
+- **Phase 5 — Administration:** Super Admin (`Zaveriya Mulla`), `Ayman Dehalvi`, and `Amol Kumbhar` RBAC dashboards, campaign & January 2027 calendar management, events/workshops with QR attendance, rewards, real-time analytics, and notifications.
 - **Phase 6 — Testing & Deployment:** Functional, security, performance, and mobile responsiveness testing, bug fixes, backup verification, and production deployment by **30 December 2026** ahead of the **1 January 2027** launch.
 
 ---
@@ -746,7 +746,7 @@ Each phase must be tested and verified before advancing to the next:
 - **Social Media:** Official links, follow submissions, evidence review, mandatory membership announcement generation, Instagram Story & LinkedIn exports, caption generation.
 - **Share & Earn Studio:** All 14 templates, live personalisation, 8 backgrounds, static PNG & animated MP4 export, sharing options, campaign duplicate-reward prevention.
 - **Gamification:** Instagram, LinkedIn, referral & 5-referral milestone points, AWS SGAT volunteering, event QR attendance points, content creation points, approval workflow, leaderboard rankings & tie-breakers, rewards claims.
-- **Admin Dashboard:** Super Admin vs Ayman vs Amol permission enforcement (backend + frontend), registration/points/campaign/referral/events/rewards/analytics/audit log verification.
+- **Admin Dashboard:** Super Admin vs Ayman Dehalvi vs Amol Kumbhar permission enforcement (backend + frontend), registration/points/campaign/referral/events/rewards/analytics/audit log verification.
 - **Non-Functional:** Mobile responsiveness, security penetration checks (auth/RBAC/XSS/SQLi/CSRF/uploads), 500+ member load testing, database transaction consistency, and backup/restore drills.
 
 ---
@@ -772,8 +772,8 @@ Each phase must be tested and verified before advancing to the next:
 17. Rewards & Recognition System
 18. Events, Workshops & AWS Resources Portal
 19. Super Admin Dashboard (Zaveriya Mulla)
-20. Operational Admin Dashboard (Ayman)
-21. Operational Admin Dashboard (Amol)
+20. Operational Admin Dashboard (Ayman Dehalvi)
+21. Operational Admin Dashboard (Amol Kumbhar)
 22. Real-Time Analytics Dashboard
 23. In-Dashboard Notifications & Announcements
 24. Persistent Transactional Database & Backend API
