@@ -15,7 +15,7 @@
   <p>
     <a href="https://builder.aws.com?inviteId=ea5a136f-1d37-4ed6-bb52-fd5e02a9604a">Official AWS Builder Invite</a> •
     <a href="https://www.instagram.com/sgbit.aws/">Instagram (@sgbit.aws)</a> •
-    <a href="https://www.linkedin.com/company/sgbit-aws/">LinkedIn (sgbit-aws)</a>
+    <a href="https://www.linkedin.com/company/aws-sgbit/">LinkedIn (aws-sgbit)</a>
   </p>
 </div>
 
@@ -89,7 +89,7 @@ All club metadata below must be consistently reflected across the website and re
 | **Suggested Hero Headline** | `BUILD. INNOVATE. CONNECT.` |
 | **Official AWS Builder Invite** | https://builder.aws.com?inviteId=ea5a136f-1d37-4ed6-bb52-fd5e02a9604a |
 | **Official Instagram** | https://www.instagram.com/sgbit.aws/ |
-| **Official LinkedIn** | https://www.linkedin.com/company/sgbit-aws/ |
+| **Official LinkedIn** | https://www.linkedin.com/company/aws-sgbit/ |
 
 ---
 
@@ -297,7 +297,7 @@ Direct links to: **Share & Earn Studio**, **Earn Points**, **Leaderboard**, **Me
 
 ### Official Club Channels
 - **Instagram:** https://www.instagram.com/sgbit.aws/
-- **LinkedIn:** https://www.linkedin.com/company/sgbit-aws/
+- **LinkedIn:** https://www.linkedin.com/company/aws-sgbit/
 
 *(Account details must be verified prior to launch; prominent buttons across the site open the official profiles.)*
 
