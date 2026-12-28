@@ -1,33 +1,12 @@
-import functools
-import http.server
-import socketserver
-import sys
+"""Starts the website and API: python serve.py [port]"""
+import os, sys
 
-PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8080
+from waitress import serve
 
-
-class Handler(http.server.SimpleHTTPRequestHandler):
-    extensions_map = {
-        **http.server.SimpleHTTPRequestHandler.extensions_map,
-        ".js": "text/javascript",
-        ".mjs": "text/javascript",
-        ".css": "text/css",
-        ".json": "application/json",
-        ".woff2": "font/woff2",
-        ".woff": "font/woff",
-        ".svg": "image/svg+xml",
-        ".webp": "image/webp",
-        ".png": "image/png",
-        ".jpg": "image/jpeg",
-    }
-
-
-class Server(socketserver.ThreadingTCPServer):
-    allow_reuse_address = True
-    daemon_threads = True
-
+from club import create_app
 
 if __name__ == "__main__":
-    with Server(("127.0.0.1", PORT), functools.partial(Handler, directory=".")) as httpd:
-        print(f"Serving AWS SBG IIT clone at http://127.0.0.1:{PORT}/", flush=True)
-        httpd.serve_forever()
+    port = int(sys.argv[1] if len(sys.argv) > 1 else os.environ.get("PORT", "8080"))
+    host = os.environ.get("HOST", "127.0.0.1")
+    print(f"AWS Student Builder Club at SGBIT: http://{host}:{port}/", flush=True)
+    serve(create_app(), host=host, port=port, threads=12, max_request_body_size=50 * 1024 * 1024)
