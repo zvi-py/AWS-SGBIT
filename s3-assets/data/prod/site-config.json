@@ -1,0 +1,44 @@
+{
+  "about": {
+    "showcaseStats": [
+      {
+        "value": "500+",
+        "label": "Target Builders"
+      },
+      {
+        "value": "Jan 1",
+        "label": "Est. 2027"
+      },
+      {
+        "value": "100%",
+        "label": "Student Led"
+      },
+      {
+        "value": "AWS",
+        "label": "Powered"
+      }
+    ],
+    "metrics": [
+      {
+        "value": "1 Jan 2027",
+        "label": "Established"
+      },
+      {
+        "value": "500+",
+        "label": "Target MEMBERS"
+      },
+      {
+        "value": "3",
+        "label": "Core Leaders"
+      },
+      {
+        "value": "SGBIT",
+        "label": "Belagavi"
+      }
+    ]
+  },
+  "links": {
+    "joinUsUrl": "https://builder.aws.com?inviteId=ea5a136f-1d37-4ed6-bb52-fd5e02a9604a",
+    "registrationUrl": "https://builder.aws.com?inviteId=ea5a136f-1d37-4ed6-bb52-fd5e02a9604a"
+  }
+}

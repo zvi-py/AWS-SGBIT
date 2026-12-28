@@ -1,0 +1,5 @@
+__pycache__/
+*.log
+.env*
+# Photos of the original club's members: not ours to publish
+s3-assets/images/members/profiles/*.webp

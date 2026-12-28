@@ -1,0 +1,31 @@
+[
+  {
+    "year": "2027",
+    "executives": {
+      "president": {
+        "name": "Zaveriya Mulla",
+        "role": "Global Leader / Super Admin",
+        "image": "/s3-assets/images/members/profiles/zaveriya-mulla.svg",
+        "bio": "Leading AWS Student Builder Club at SGBIT (Est. 1 January 2027). Responsibilities: Overall club leadership, AWS community liaison, platform governance, strategic partnerships, and team mentorship.",
+        "linkedin": "https://www.linkedin.com/in/zaveriya/",
+        "github": "https://github.com/zvi-py"
+      },
+      "vice-president": {
+        "name": "Ayman Dehalvi",
+        "role": "Core Team Member / Operations Admin",
+        "image": "/s3-assets/images/members/profiles/ayman-dehalvi.jpg",
+        "bio": "Core Team Member at AWS Student Builder Club at SGBIT. Responsibilities: Membership application reviews, social media & Share & Earn verification, referral monitoring, and community operations.",
+        "linkedin": "https://www.linkedin.com/in/ayman-dehalvi-a76698326/",
+        "github": "https://github.com/ayman-43"
+      },
+      "secretary": {
+        "name": "Amol Kumbhar",
+        "role": "Core Team Member / Technical Admin",
+        "image": "/s3-assets/images/members/profiles/amol.svg",
+        "bio": "Core Team Member at AWS Student Builder Club at SGBIT. Responsibilities: Technical workshops, points & submission verification, AWS SGAT volunteering reviews, and builder mentorship.",
+        "linkedin": "https://www.linkedin.com/in/amol-kumbhar-826372325/"
+      }
+    },
+    "committee-members": {}
+  }
+]
