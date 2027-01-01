@@ -90,6 +90,9 @@ def create_app(**config):
     folder("/_next", ROOT / "_next"); folder("/vendor", ROOT / "vendor"); folder("/s3-assets/images", ROOT / "s3-assets" / "images"); folder("/assets", ROOT / "assets")
     for f in ("aws-logo.svg", "sbg-logo.svg"):
         app.add_url_rule("/" + f, f, lambda f=f: send_from_directory(ROOT, f, max_age=86400))
+    app.add_url_rule("/favicon.ico", "favicon_ico", lambda: send_from_directory(ROOT / "assets", "favicon.ico", mimetype="image/x-icon", max_age=86400))
+    app.add_url_rule("/apple-touch-icon.png", "apple_touch_icon", lambda: send_from_directory(ROOT / "assets", "apple-touch-icon.png", mimetype="image/png", max_age=86400))
+    app.add_url_rule("/apple-icon", "apple_icon", lambda: send_from_directory(ROOT / "assets", "apple-touch-icon.png", mimetype="image/png", max_age=86400))
     app.add_url_rule("/scd.jpg", "cover", lambda: send_from_directory(app.static_folder, "cover.svg", mimetype="image/svg+xml"))
 
     def original(path):
