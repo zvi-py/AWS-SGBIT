@@ -1,9 +1,26 @@
 import { $, $$, api, avatar, badge, busy, copy, date, dialog, empty, field, fields, go, head, html, lines, list, main, num, onSubmit, overview, plain, plural, show, status, toast, when, who } from "./app.js";
 import { builderHubHtml } from "./builder_hub.js";
+import { blob, download } from "./draw.js";
+import { cyberMembershipCard, mountAnimatedCyberCard, teamToCardMember } from "./hitech_id.js";
 const ext = 'target="_blank" rel="noopener"';
 
 export const teamCard = t => html`<article class="card person"><div class="photo">${t.photo ? html`<img src="${t.photo}" alt="${t.name}" loading="lazy">` : avatar(null, t.name, "big")}<span class="tag">${t.badge}</span></div><div class="in"><h3>${t.name}</h3><p class="mono">${t.designation}</p><p>${lines(t.intro)}</p><p class="muted small">${lines(t.responsibilities)}</p>
-  <div class="row">${[["linkedin", "LinkedIn"], ["instagram", "Instagram"], ["github", "GitHub"]].filter(([k]) => t[k]).map(([k, n]) => html`<a class="btn small" href="${t[k]}" target="_blank" rel="noopener" aria-label="${t.name} on ${n}">${n}</a>`)}</div></div></article>`;
+  <div class="row">${[["linkedin", "LinkedIn"], ["instagram", "Instagram"], ["github", "GitHub"]].filter(([k]) => t[k]).map(([k, n]) => html`<a class="btn small" href="${t[k]}" target="_blank" rel="noopener" aria-label="${t.name} on ${n}">${n}</a>`)}<button type="button" class="btn small primary" data-tid="${t.id}">Digital ID</button></div></div></article>`;
+
+function openTeamCard(t) {
+  const m = teamToCardMember(t);
+  const d = dialog(`${t.name} — Digital Builder Pass`, html`<div class="dlg-pass"><div id="tm-dlg-cv"></div><div class="row center"><button type="button" class="btn primary" id="tm-dl">Download card</button><button type="button" class="btn" id="tm-cp">Copy verification link</button><a class="btn" href="/verify?q=${m.membership_id}">Verify ID</a></div></div>`);
+  mountAnimatedCyberCard($("#tm-dlg-cv", d), m, { interactive: true });
+  $("#tm-dl", d).onclick = e => busy(e.target, async () => download(await blob(await cyberMembershipCard(m, 1.5)), `${m.membership_id}.png`));
+  $("#tm-cp", d).onclick = () => copy(m.verify_url, "Verification link copied");
+}
+
+function wireTeamCards(items, root = main) {
+  $$("[data-tid]", root).forEach(b => {
+    const t = items.find(x => x.id === +b.dataset.tid);
+    if (t) b.onclick = () => openTeamCard(t);
+  });
+}
 export const annCard = a => html`<article class="card in"><div class="row">${a.pinned ? badge("Pinned", "amber") : ""}${badge(a.category)}<span class="muted small">${date(a.created_at)}</span></div><h3>${a.title}</h3><p>${lines(a.content)}</p><p class="muted small">${a.published_by}</p></article>`;
 export const eventCard = e => html`<article class="card event"><img src="${e.cover_id ? "/media/" + e.cover_id : "/static/cover.svg"}" alt="" loading="lazy"><div class="in"><div class="row">${badge(e.type)}${e.points ? badge(`+${e.points} points`, "green") : ""}</div><h3>${e.title}</h3><p class="mono">${when(e.starts_at)}<br>${e.venue}</p><p>${lines(e.description)}</p>${e.registration_info ? html`<p class="muted small">${lines(e.registration_info)}</p>` : ""}
   <p class="muted small">${num(e.registered)}${e.capacity ? ` of ${num(e.capacity)} places taken` : " registered"}</p>${e.meeting_link ? html`<p><a class="link" href="${e.meeting_link}" target="_blank" rel="noopener">Open meeting link</a></p>` : ""}<div class="row" data-act="${e.id}"></div></div></article>`;
@@ -14,10 +31,26 @@ export async function about() {
    <div class="grid four"><div class="card in"><h2 class="h3">Our mission</h2><p>${s.mission}</p></div><div class="card in"><h2 class="h3">Our vision</h2><p>${s.vision}</p></div><div class="card in"><h2 class="h3">Our objectives</h2><ul>${s.objectives.split("\n").map(x => html`<li>${x}</li>`)}</ul></div><div class="card in"><h2 class="h3">Established</h2><p><strong class="big">${s.established}</strong><br>${s.institution}</p></div></div>
    <section><h2>What we <em>do</em></h2><div class="grid three">${[["Workshops and events", "Learn by building, with check-in at every session.", "/events"], ["Share & Earn Studio", "Create your own club posts and Stories.", "/studio"], ["Volunteering", "Help at club activities, including AWS SGAT.", "/events"]].map(([a, b, u]) => html`<a class="card in hover" href="${u}"><h3>${a}</h3><p>${b}</p></a>`)}</div></section>
    <section><h2>Core <em>team</em></h2><div class="grid three">${o.team.map(teamCard)}</div></section></div>`);
+  wireTeamCards(o.team, main);
 }
 export async function team() {
   const o = await overview();
-  show(main, html`<div class="wrap">${head("Leadership", "OUR", "TEAM", "Meet the students who run the AWS Student Builder Club at SGBIT.")}<div class="grid three">${o.team.map(teamCard)}</div></div>`);
+  show(main, html`<div class="wrap">${head("Leadership", "OUR", "TEAM", "Meet the students who run the AWS Student Builder Club at SGBIT.")}
+    <div class="grid three">${o.team.map(teamCard)}</div>
+    <section class="team-id-sec">
+      <div class="row between"><div><p class="eyebrow">Digital Builder Passes</p><h2>Core Team <em>ID Cards</em></h2></div><p class="muted small">Interactive 3D Cyber Passes with QR verification.</p></div>
+      <div class="grid three">${o.team.map(t => {
+        const cid = t.membership_id || `SGBIT-AWS-TEAM-${String(t.id).padStart(2, "0")}`;
+        return html`<article class="card team-pass-card"><div class="team-pass-canvas" id="team-pass-${t.id}"></div><div class="team-pass-foot"><span class="mono small">${cid}</span><div class="row"><button type="button" class="btn small primary" data-tdl="${t.id}">Download</button><a class="btn small" href="/verify?q=${cid}">Verify</a></div></div></article>`;
+      })}</div>
+    </section></div>`);
+  wireTeamCards(o.team, main);
+  o.team.forEach(t => {
+    const m = teamToCardMember(t), slot = $(`#team-pass-${t.id}`, main);
+    if (slot) mountAnimatedCyberCard(slot, m, { interactive: true });
+    const dl = $(`[data-tdl="${t.id}"]`, main);
+    if (dl) dl.onclick = e => busy(e.target, async () => download(await blob(await cyberMembershipCard(m, 1.5)), `${m.membership_id}.png`));
+  });
 }
 export async function events() {
   show(main, html`<div class="wrap">${head("Community gatherings", "EVENTS &", "WORKSHOPS", "Register here, then check in at the venue. Points are added only after your attendance is verified.")}

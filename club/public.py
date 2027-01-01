@@ -27,8 +27,18 @@ def stats(c):
             "activities": scalar(c, "SELECT COUNT(*) FROM activities WHERE is_active=1 AND is_deleted=0")}
 
 
+def team_card_id(tid):
+    return f"SGBIT-AWS-TEAM-{tid:02d}"
+
+
 def team(c):
-    return rows(c, "SELECT * FROM team_members WHERE is_active=1 ORDER BY sort,id")
+    res = rows(c, "SELECT * FROM team_members WHERE is_active=1 ORDER BY sort,id")
+    for r in res:
+        cid = team_card_id(r["id"])
+        r["membership_id"] = cid
+        r["qr_url"] = f"/qr/team/{r['id']}.png"
+        r["verify_url"] = f"/verify?q={cid}"
+    return res
 
 
 def public_row(r):
@@ -101,8 +111,19 @@ def events():
 def verify():
     limit("verify", 120, 60)
     q = request.args.get("q", "").strip()[:80]
+    uq = q.upper()
+    if uq.startswith("SGBIT-AWS-TEAM-") and uq[15:].isdigit():
+        t = one(g.db, "SELECT id,name,designation,badge,photo,is_active FROM team_members WHERE id=?", int(uq[15:]))
+        if not t:
+            raise ApiError("No membership card matches this code.", 404)
+        cid = team_card_id(t["id"])
+        if not t["is_active"]:
+            return jsonify(valid=False, membership_id=cid)
+        return jsonify(valid=True, full_name=t["name"], membership_id=cid, department=t["designation"],
+                       academic_year=t["badge"], status="Active", issued_at="2027-01-01T00:00:00+05:30",
+                       photo_id=t["photo"] or None, is_team=True)
     m = one(g.db, """SELECT m.full_name, m.department, m.academic_year, m.photo_id, m.state, c.membership_id, c.status, c.issued_at
-        FROM membership_cards c JOIN members m ON m.id=c.member_id WHERE c.token=? OR c.membership_id=?""", q, q.upper()) if q else None
+        FROM membership_cards c JOIN members m ON m.id=c.member_id WHERE c.token=? OR c.membership_id=?""", q, uq) if q else None
     if not m:
         raise ApiError("No membership card matches this code.", 404)
     valid = m.pop("state") == "active" and m["status"] == "Active"
@@ -285,6 +306,14 @@ def qr_invite():
 @bp.get("/qr/join.png")
 def qr_join():
     return qr_png(base_url() + "/join")
+
+
+@bp.get("/qr/team/<int:tid>.png")
+def qr_team(tid):
+    t = one(g.db, "SELECT id FROM team_members WHERE id=? AND is_active=1", tid)
+    if not t:
+        raise ApiError("Not found.", 404)
+    return qr_png(f"{base_url()}/verify?q={team_card_id(tid)}")
 
 
 # --- Live data for the original homepage bundle --------------------------------

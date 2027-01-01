@@ -144,7 +144,7 @@ export function drawCyberPass(c, cx, cy, bw, bh, a, m, t = 0, accent = "#00e676"
   c.fill();
   c.fillStyle = accent;
   c.beginPath(); c.arc(px + 34 * s, py + ph - 33 * s, 5 * s, 0, TAU); c.fill();
-  text(c, (m.card_status || "ACTIVE").toUpperCase() + " NODE", px + 48 * s, py + ph - 27 * s, 16 * s, { font: M, weight: 700, color: "#fff" });
+  text(c, m.node_label || ((m.card_status || "ACTIVE").toUpperCase() + " NODE"), px + 48 * s, py + ph - 27 * s, 16 * s, { font: M, weight: 700, color: "#fff" });
   c.restore();
 
   // Portrait frame outline + precision corner brackets
@@ -273,31 +273,55 @@ export function drawCyberPass(c, cx, cy, bw, bh, a, m, t = 0, accent = "#00e676"
   c.restore();
 }
 
+/** Maps a team_members record to the Cyber Pass data structure. */
+export function teamToCardMember(t) {
+  const slug = String(t.name || "builder").toLowerCase().replace(/[^a-z0-9]+/g, ".").replace(/^\.|\.$/g, "");
+  const alias = t.github?.split("/").filter(Boolean).pop() || slug;
+  const id = t.membership_id || `SGBIT-AWS-TEAM-${String(t.id).padStart(2, "0")}`;
+  return {
+    full_name: t.name,
+    alias,
+    department: t.designation,
+    academic_year: t.badge || "Core Team",
+    membership_id: id,
+    card_status: "Active",
+    node_label: (t.badge || "CORE TEAM").toUpperCase().slice(0, 14),
+    photo_url: t.photo || null,
+    qr_url: t.qr_url || `/qr/team/${t.id}.png`,
+    verify_url: `${location.origin}${t.verify_url || `/verify?q=${encodeURIComponent(id)}`}`,
+    accent: /global leader/i.test(t.badge || "") ? "#ff9900" : "#00e676",
+  };
+}
+
+function loadCardAssets(m) {
+  const photo = m.photo_url || (m.photo_id ? (String(m.photo_id).startsWith("/") ? m.photo_id : "/media/" + m.photo_id) : null);
+  const qr = m.qr_url || "/api/member/card-qr.png";
+  return Promise.all([["photo", photo], ["aws", "/aws-logo.svg"], ["qr", qr]].map(async ([k, u]) => [k, u ? await img(u) : null])).then(Object.fromEntries);
+}
+
 /** Generates a standalone 1080x1420 high-tech vertical cyber badge canvas. */
 export async function cyberMembershipCard(m, t = 1.5) {
   await fonts();
+  const accent = m.accent || "#00e676";
   const c = Object.assign(document.createElement("canvas"), { width: 1080, height: 1420 });
   const x = c.getContext("2d");
-  const a = Object.fromEntries(await Promise.all([
-    ["photo", m.photo_id ? "/media/" + m.photo_id : null],
-    ["aws", "/aws-logo.svg"],
-    ["qr", "/api/member/card-qr.png"],
-  ].map(async ([k, u]) => [k, u ? await img(u) : null])));
+  const a = await loadCardAssets(m);
   x.fillStyle = "#08090c";
   x.fillRect(0, 0, 1080, 1420);
   const g = x.createRadialGradient(540, 520, 40, 540, 620, 680);
-  g.addColorStop(0, "rgba(0,230,118,.14)");
-  g.addColorStop(0.5, "rgba(255,153,0,.07)");
+  g.addColorStop(0, accent === "#ff9900" ? "rgba(255,153,0,.16)" : "rgba(0,230,118,.14)");
+  g.addColorStop(0.5, accent === "#ff9900" ? "rgba(0,230,118,.07)" : "rgba(255,153,0,.07)");
   g.addColorStop(1, "transparent");
   x.fillStyle = g;
   x.fillRect(0, 0, 1080, 1420);
-  drawCyberPass(x, 540, 710, 900, 1280, a, m, t, "#00e676");
+  drawCyberPass(x, 540, 710, 900, 1280, a, m, t, accent);
   c._assets = a;
   return c;
 }
 
 /** Adds interactive 3D pointer tilt + smooth live holographic animation to the card container. */
 export function mountAnimatedCyberCard(container, m, { interactive = true } = {}) {
+  const accent = m.accent || "#00e676";
   const wrap = document.createElement("div");
   wrap.className = "cyber-stage";
   const tilt = document.createElement("div");
@@ -321,12 +345,12 @@ export function mountAnimatedCyberCard(container, m, { interactive = true } = {}
     x.fillStyle = "#08090c";
     x.fillRect(0, 0, 1080, 1420);
     const g = x.createRadialGradient(540, 520, 40, 540, 620, 680);
-    g.addColorStop(0, "rgba(0,230,118,.15)");
-    g.addColorStop(0.55, "rgba(255,153,0,.07)");
+    g.addColorStop(0, accent === "#ff9900" ? "rgba(255,153,0,.17)" : "rgba(0,230,118,.15)");
+    g.addColorStop(0.55, accent === "#ff9900" ? "rgba(0,230,118,.07)" : "rgba(255,153,0,.07)");
     g.addColorStop(1, "transparent");
     x.fillStyle = g;
     x.fillRect(0, 0, 1080, 1420);
-    drawCyberPass(x, 540, 710, 900, 1280, assets, m, t, "#00e676");
+    drawCyberPass(x, 540, 710, 900, 1280, assets, m, t, accent);
   };
 
   if (interactive && !reduced) {
@@ -345,11 +369,7 @@ export function mountAnimatedCyberCard(container, m, { interactive = true } = {}
 
   (async () => {
     await fonts();
-    assets = Object.fromEntries(await Promise.all([
-      ["photo", m.photo_id ? "/media/" + m.photo_id : null],
-      ["aws", "/aws-logo.svg"],
-      ["qr", "/api/member/card-qr.png"],
-    ].map(async ([k, u]) => [k, u ? await img(u) : null])));
+    assets = await loadCardAssets(m);
     const start = performance.now();
     const tick = () => {
       if (!cv.isConnected) return;
