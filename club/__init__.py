@@ -27,14 +27,16 @@ def flag(name, default="0"):
 
 def create_app(**config):
     app = Flask(__name__, static_folder="static", static_url_path="/static")
-    data = Path(config.pop("DATA_DIR", None) or os.environ.get("DATA_DIR") or ROOT / "data")
+    on_vercel = flag("VERCEL")
+    default_data = Path("/tmp/aws-sgbit-data") if on_vercel else ROOT / "data"
+    data = Path(config.pop("DATA_DIR", None) or os.environ.get("DATA_DIR") or default_data)
     app.config.update(DATA_DIR=data, DB_PATH=data / "club.db", UPLOAD_DIR=data / "uploads", BASE_URL=os.environ.get("BASE_URL", "").rstrip("/"),
-                      SECURE_COOKIES=flag("SECURE_COOKIES"), MAX_CONTENT_LENGTH=6 * 1024 * 1024, JSON_SORT_KEYS=False, MAX_FORM_MEMORY_SIZE=2 * 1024 * 1024)
+                      SECURE_COOKIES=flag("SECURE_COOKIES", "1" if on_vercel else "0"), MAX_CONTENT_LENGTH=6 * 1024 * 1024, JSON_SORT_KEYS=False, MAX_FORM_MEMORY_SIZE=2 * 1024 * 1024)
     app.config.update(config)
     app.config["UPLOAD_DIR"].mkdir(parents=True, exist_ok=True)
     db.init(app.config["DB_PATH"])
     app.extensions["limiter"] = Limiter()
-    if flag("TRUST_PROXY"):
+    if flag("TRUST_PROXY", "1" if on_vercel else "0"):
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
     @app.before_request
@@ -110,7 +112,7 @@ def create_app(**config):
     for m in (public, member, admin):
         app.register_blueprint(m.bp)
 
-    if flag("AUTO_BACKUP") and not app.config.get("TESTING"):
+    if flag("AUTO_BACKUP") and not on_vercel and not app.config.get("TESTING"):
         def daily():
             from .backup import backup
             while True:
