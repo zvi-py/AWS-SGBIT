@@ -1,4 +1,5 @@
 import { $, $$, api, avatar, badge, busy, copy, date, dialog, empty, field, fields, go, head, html, lines, list, main, num, onSubmit, overview, plain, plural, show, status, toast, when, who } from "./app.js";
+import { builderHubHtml } from "./builder_hub.js";
 const ext = 'target="_blank" rel="noopener"';
 
 export const teamCard = t => html`<article class="card person"><div class="photo">${t.photo ? html`<img src="${t.photo}" alt="${t.name}" loading="lazy">` : avatar(null, t.name, "big")}<span class="tag">${t.badge}</span></div><div class="in"><h3>${t.name}</h3><p class="mono">${t.designation}</p><p>${lines(t.intro)}</p><p class="muted small">${lines(t.responsibilities)}</p>
@@ -38,7 +39,7 @@ export async function resources() {
   const R = [["AWS Builder Center", "Your builder profile, articles and community spaces.", "https://builder.aws.com/"], ["AWS Events", "Official events, online and in person.", "https://aws.amazon.com/events/"], ["AWS Workshops", "Guided, hands-on labs from AWS teams.", "https://workshops.aws/"], ["AWS Skill Builder", "Official training, with many free courses.", "https://skillbuilder.aws/"], ["AWS Documentation", "Guides and references for every service.", "https://docs.aws.amazon.com/"], ["AWS Architecture Center", "Reference designs and good practice.", "https://aws.amazon.com/architecture/"]];
   show(main, html`<div class="wrap">${head("Learn and build", "AWS", "RESOURCES", "Official AWS places to learn, practise and meet other builders.")}
   <div class="card in split"><div><h2 class="h3">New to AWS Builder Center?</h2><p>Use the club invitation to create your account, then register with the club.</p><div class="row"><a class="btn primary" href="${s.aws_invite_url}" target="_blank" rel="noopener">Open club invitation</a><a class="btn" href="/join">Join the club</a></div></div><img class="qr" src="/qr/invite.png" alt="QR code for the AWS Builder Center invitation" width="150" height="150"></div>
-  <div class="grid three">${R.map(([a, b, u]) => html`<a class="card in hover" href="${u}" target="_blank" rel="noopener"><h3>${a} ↗</h3><p>${b}</p></a>`)}</div><p class="muted">Club points are for activities that support the club. Finishing courses on other AWS sites does not add points.</p></div>`);
+  <div class="grid three">${R.map(([a, b, u]) => html`<a class="card in hover" href="${u}" target="_blank" rel="noopener"><h3>${a} ↗</h3><p>${b}</p></a>`)}</div>${builderHubHtml()}<p class="muted">Club points are for activities that support the club. Finishing courses on other AWS sites does not add points.</p></div>`);
 }
 export async function leaderboard() {
   const B = [["overall", "Overall"], ["monthly", "This month"], ["instagram", "Instagram"], ["linkedin", "LinkedIn"], ["referrals", "Referrals"], ["volunteering", "Volunteering"], ["events", "Events"]];

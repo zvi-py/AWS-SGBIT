@@ -1,5 +1,6 @@
 import { $, $$, api, badge, busy, copy, date, dialog, empty, head, html, main, show, toast } from "./app.js";
 import { F, M, blob, cover, download, fonts, img, membershipCard, rr, text, wrap } from "./draw.js";
+import { drawCyberPass } from "./hitech_id.js";
 
 // --- 8 backgrounds. t is seconds; every loop repeats after LOOP seconds. ------------------------
 const LOOP = 6, TAU = Math.PI * 2, rnd = i => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s) }, wave = (t, k = 1, p = 0) => Math.sin(TAU * (t / LOOP) * k + p);
@@ -51,25 +52,45 @@ export function render(c, w, h, s, a, t, still) {
   c.clearRect(0, 0, w, h); BG[s.bg][1](c, w, h, t);
   if (fx !== "none") { c.save(); if (fx !== "border") for (let i = 0; i < 26; i++) { c.globalAlpha = .25 + .45 * rnd(i); c.fillStyle = i % 3 ? col : "#fff"; c.beginPath(); c.arc(rnd(i + 200) * w, ((rnd(i + 300) - t / LOOP * (1 + i % 2)) % 1 + 1) % 1 * h, 2 + rnd(i) * 5, 0, TAU); c.fill() }
     c.restore(); if (fx !== "particles") { c.save(); c.strokeStyle = col; rr(c, 18, 18, w - 36, h - 36, 34); for (const [lw, al] of [[34, .05], [24, .08], [15, .13], [9, .22], [5, 1]]) { c.lineWidth = lw; c.globalAlpha = al === 1 ? 1 : al * (1 + .5 * wave(t, 2)); c.stroke() } c.restore() } }
-  const u = land ? h / 627 : w / 1080, top = tall ? h * .085 : pad, L = 62 * u; // brand bar, always present
-  at(0, -20, () => { c.drawImage(a.logo, pad, top, L, L); text(c, "AWS STUDENT BUILDER CLUB", pad + L + 18 * u, top + L * .46, 27 * u, { max: w * .6 }); text(c, "AT SGBIT, BELAGAVI", pad + L + 18 * u, top + L * .94, 20 * u, { font: M, weight: 500, color: "rgba(255,255,255,.8)" }); const aw = 92 * u; c.drawImage(a.aws, w - pad - aw, top + 2, aw, aw * a.aws.height / a.aws.width) });
-  const left = s.side === "left", px = land ? (left ? w * .24 : w * .76) : s.side === "center" ? w / 2 : left ? w * .34 : w * .66, r = land ? h * .235 : tall ? w * .225 : w * (h > w ? .19 : .145), py = land ? h * .56 : tall ? h * .315 : h > w ? h * .335 : h * .315;
+  const u = land ? h / 627 : w / 1080, top = tall ? h * .065 : pad, L = 62 * u; // brand bar: AWS logo at top on Insta Story, full header on LinkedIn
+  at(0, -20, () => {
+    if (tall) {
+      const aw = 148 * u, ax = (w - aw) / 2;
+      c.drawImage(a.aws, ax, top, aw, aw * a.aws.height / a.aws.width);
+      text(c, "DIGITAL BUILDER PASS", w / 2, top + aw * a.aws.height / a.aws.width + 38 * u, 22 * u, { font: M, weight: 600, color: "rgba(255,255,255,.88)", align: "center", spacing: 4 * u });
+    } else {
+      c.drawImage(a.logo, pad, top, L, L); text(c, "AWS STUDENT BUILDER CLUB", pad + L + 18 * u, top + L * .46, 27 * u, { max: w * .6 }); text(c, "AT SGBIT, BELAGAVI", pad + L + 18 * u, top + L * .94, 20 * u, { font: M, weight: 500, color: "rgba(255,255,255,.8)" }); const aw = 92 * u; c.drawImage(a.aws, w - pad - aw, top + 2, aw, aw * a.aws.height / a.aws.width);
+    }
+  });
+  const left = s.side === "left", px = land ? (left ? w * .24 : w * .76) : s.side === "center" ? w / 2 : left ? w * .34 : w * .66, r = land ? h * .235 : tall ? w * .225 : w * (h > w ? .19 : .145), py = land ? h * .56 : tall ? h * .34 : h > w ? h * .335 : h * .315;
   c.save(); c.globalAlpha = step(1); c.strokeStyle = c.fillStyle = col; if (!s.card) MOTIF[motif](c, px, py, r, t); c.restore();
-  if (s.card) { const p = step(1), ch = r * (land ? 1.9 : h > w ? 2.3 : 2.05), cw = ch * 1.6, cx = Math.min(Math.max(px, pad + cw / 2), w - pad - cw / 2); c.save(); c.globalAlpha = p; c.translate(cx, py); c.scale(.15 + .85 * p, 1); c.shadowColor = col; c.shadowBlur = 36; c.fillStyle = "#0a0a0a"; rr(c, -cw / 2, -ch / 2, cw, ch, ch * .048); c.fill(); c.shadowBlur = 0; c.drawImage(a.card, -cw / 2, -ch / 2, cw, ch); c.strokeStyle = col; c.lineWidth = 4 * u; c.stroke(); c.restore() }
+  if (s.card) {
+    const p = step(1), ch = r * (land ? 2.15 : tall ? 2.65 : h > w ? 2.45 : 2.3), cw = ch * (900 / 1280), cx = Math.min(Math.max(px, pad + cw / 2), w - pad - cw / 2);
+    c.save(); c.globalAlpha = p;
+    drawCyberPass(c, cx, py + (1 - p) * 28, cw * (.75 + .25 * p), ch * (.75 + .25 * p), a, m, still ? 1.5 : t, col);
+    c.restore();
+  }
   else { const p = step(1), q = r * (.7 + .3 * p); c.save(); c.globalAlpha = p; c.shadowColor = col; c.shadowBlur = 40; c.fillStyle = "#111"; SHAPE[shape](c, px, py, q); c.fill(); c.shadowBlur = 0; c.save(); SHAPE[shape](c, px, py, q); c.clip(); if (a.photo) cover(c, a.photo, px - q * 1.2, py - q * 1.2, q * 2.4, q * 2.4); c.restore(); c.strokeStyle = col; c.lineWidth = 8 * u; SHAPE[shape](c, px, py, q); c.stroke(); c.restore() }
-  const tx = land ? (left ? w * .47 : pad) : w / 2, al = land ? "left" : "center", mw = land ? w * .48 : w - pad * 2; let y = land ? h * .3 : tall ? h * .515 : h > w ? h * .575 : h * .535;
+  const tx = land ? (left ? w * .47 : pad) : w / 2, al = land ? "left" : "center", mw = land ? w * .48 : w - pad * 2; let y = land ? h * .3 : tall ? h * .55 : h > w ? h * .575 : h * .535;
   at(2, 30, () => text(c, T.kicker, tx, y, (land ? 25 : tall ? 38 : 30) * u, { color: col, align: al, max: mw, spacing: 3 * u, font: M, weight: 600 }));
-  const [hs, ls] = wrap(c, T.headline, (land ? 56 : tall ? 98 : h > w ? 82 : 68) * u, mw, tall ? 3 : 2);
+  const [hs, ls] = wrap(c, T.headline, (land ? 56 : tall ? 92 : h > w ? 82 : 68) * u, mw, tall ? 3 : 2);
   ls.forEach((l, i) => at(2.6 + i * .5, 40, () => text(c, l, tx, y + hs * 1.1 + i * hs * 1.04, hs, { align: al, max: mw }))); y += hs * 1.1 + (ls.length - 1) * hs * 1.04;
-  const sub = s.message || (T.key === "rank" ? `Ranked #${s.rank} with ${s.points} points` : T.subline), [ss, sl] = wrap(c, sub, (land ? 23 : tall ? 38 : 28) * u, mw, 2, 500); at(4, 20, () => sl.forEach((l, i) => text(c, l, tx, y + ss * 1.7 + i * ss * 1.25, ss, { align: al, weight: 500, color: "rgba(255,255,255,.88)", max: mw })));
-  const bw = land ? w * .48 : w - pad * 2, bh = (land ? 104 : tall ? 168 : 124) * u, bx = land ? tx : pad, by = land ? h - pad - bh - 42 * u : h - (tall ? h * .15 : pad + 46 * u) - bh; // locked member details
+  const sub = s.message || (T.key === "rank" ? `Ranked #${s.rank} with ${s.points} points` : T.subline), [ss, sl] = wrap(c, sub, (land ? 23 : tall ? 36 : 28) * u, mw, 2, 500); at(4, 20, () => sl.forEach((l, i) => text(c, l, tx, y + ss * 1.7 + i * ss * 1.25, ss, { align: al, weight: 500, color: "rgba(255,255,255,.88)", max: mw })));
+  const bw = land ? w * .48 : w - pad * 2, bh = (land ? 104 : tall ? 156 : 124) * u, bx = land ? tx : pad, by = land ? h - pad - bh - 42 * u : h - (tall ? h * .135 : pad + 46 * u) - bh; // locked member details
   at(5, 40, () => { c.save(); c.fillStyle = "rgba(0,0,0,.62)"; rr(c, bx, by, bw, bh, 22 * u); c.fill(); c.strokeStyle = "rgba(255,255,255,.28)"; c.lineWidth = 2; c.stroke(); c.restore(); text(c, m.full_name, bx + 28 * u, by + bh * .45, bh * .3, { max: bw - 56 * u }); c.save(); if (fx !== "none") { c.shadowColor = col; c.shadowBlur = 16 + 12 * wave(t, 2) } text(c, m.membership_id, bx + 28 * u, by + bh * .8, bh * .2, { font: M, weight: 600, color: col, max: bw - 56 * u }); c.restore() });
-  at(5.6, 10, () => text(c, sub.startsWith("Learn. Build.") ? "S.G. Balekundri Institute of Technology" : "Learn. Build. Grow. Connect.", tx, land ? h - pad : by + bh + (tall ? 62 : 42) * u, (land ? 21 : tall ? 32 : 25) * u, { align: al, weight: 600, max: mw }));
+  at(5.6, 10, () => {
+    if (tall) {
+      text(c, "AWS-SGBIT", w / 2, by + bh + 66 * u, 42 * u, { font: M, weight: 700, color: "#ff9900", align: "center", spacing: 5 * u });
+      text(c, "Learn. Build. Grow. Connect.", w / 2, by + bh + 104 * u, 24 * u, { align: "center", weight: 500, color: "rgba(255,255,255,.78)" });
+    } else {
+      text(c, sub.startsWith("Learn. Build.") ? "S.G. Balekundri Institute of Technology" : "Learn. Build. Grow. Connect.", tx, land ? h - pad : by + bh + 42 * u, (land ? 21 : 25) * u, { align: al, weight: 600, max: mw });
+    }
+  });
 }
 
 export async function studio() {
   const [d] = await Promise.all([api("/api/member/studio"), fonts()]), m = d.member;
-  const a = Object.fromEntries(await Promise.all([["logo", "/sbg-logo.svg"], ["aws", "/aws-logo.svg"], ["photo", m.photo_id && "/media/" + m.photo_id]].map(async ([k, u]) => [k, u ? await img(u) : null])));
+  const a = Object.fromEntries(await Promise.all([["logo", "/sbg-logo.svg"], ["aws", "/aws-logo.svg"], ["qr", "/api/member/card-qr.png"], ["photo", m.photo_id && "/media/" + m.photo_id]].map(async ([k, u]) => [k, u ? await img(u) : null])));
   a.card = await membershipCard(m);
   const s = { card: d.templates[0].key === "proud", member: m, tpl: d.templates[0], bg: d.templates[0].background, fmt: "1080x1920", side: "center", fx: "all", message: "", rank: d.rank, points: d.points }; let cap = 0, playing = !matchMedia("(prefers-reduced-motion: reduce)").matches, started = performance.now(), saved = null;
   const seg = (id, label, o) => html`<div class="field"><label for="${id}">${label}</label><select id="${id}">${o.map(([v, t]) => html`<option value="${v}">${t}</option>`)}</select></div>`;

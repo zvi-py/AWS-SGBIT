@@ -1,5 +1,7 @@
 import { $, $$, api, avatar, badge, busy, copy, date, dialog, empty, fields, formDialog, go, head, html, lines, list, main, num, onSubmit, overview, plain, show, status, toast, when } from "./app.js";
 import { blob, download, membershipCard } from "./draw.js";
+import { builderHubHtml } from "./builder_hub.js";
+import { cyberMembershipCard, mountAnimatedCyberCard } from "./hitech_id.js";
 const stat = (v, l) => html`<div class="card stat"><strong>${v}</strong><span>${l}</span></div>`;
 export const bars = (items, unit = "") => { const top = Math.max(1, ...items.map(i => i.value)); return items.length ? html`<div class="bars">${items.map(i => html`<div class="bar" title="${i.label}: ${num(i.value)}${unit}"><span>${i.label}</span><span class="track"><span class="fill" style="width:${Math.max(0, i.value) / top * 100}%"></span></span><b>${num(i.value)}</b></div>`)}</div>` : empty("No data yet") };
 async function placeCard(el, m) { const c = await membershipCard(m); c.className = "cardview"; c.setAttribute("role", "img"); c.setAttribute("aria-label", `Membership card for ${m.full_name}, ${m.membership_id}`); el.replaceChildren(c); return c }
@@ -11,8 +13,8 @@ export async function dashboard() {
   <nav class="quick" aria-label="Quick links">${[["/studio", "Share & Earn Studio"], ["/earn", "Earn Points"], ["/leaderboard", "Leaderboard"], ["/card", "Membership Card"], ["/referrals", "Refer a Friend"], ["/events", "Events"], ["/rewards", "Rewards"], ["/contact", "Announcements"]].map(([u, t]) => html`<a class="card hover" href="${u}">${t}</a>`)}</nav>
   <div class="dash"><div><section class="card in"><h2 class="h3">Points by category</h2>${bars(d.breakdown.map(x => ({ label: x.category, value: x.points })), " points")}</section><section class="card in"><h2 class="h3">Submissions</h2><div class="row">${["Pending Review", "Approved", "Rejected", "Resubmission Required"].map(s => html`<span>${status(s)} ${num(d.counts[s])}</span>`)}</div><div id="subs"></div></section><section class="card in"><h2 class="h3">Points history</h2><div id="hist"></div></section><section class="card in"><h2 class="h3">Achievements</h2><div class="medals">${d.achievements.map(a => html`<div class="medal ${a.created_at ? "" : "off"}"><strong>${a.name}</strong><span class="small">${a.description}${a.created_at ? "" : " (locked)"}</span></div>`)}</div></section></div>
   <div><section><a href="/card" id="cd" aria-label="Open membership card"></a></section><section class="card in" id="notifications"><div class="row between"><h2 class="h3">Notifications</h2><button class="btn small" id="ra">Mark all read</button></div><div id="nt"></div></section>
-  <section class="card in"><h2 class="h3">Account</h2><div class="row"><button class="btn small" id="pw">Change password</button><button class="btn small" id="em">${m.email_consent ? "Turn off emails" : "Turn on emails"}</button></div></section></div></div></div>`);
-  placeCard($("#cd"), m).catch(e => show($("#cd"), empty(e.message)));
+  <section class="card in"><h2 class="h3">Account</h2><div class="row"><button class="btn small" id="pw">Change password</button><button class="btn small" id="em">${m.email_consent ? "Turn off emails" : "Turn on emails"}</button></div></section></div></div>${builderHubHtml(true)}</div>`);
+  try { mountAnimatedCyberCard($("#cd"), m, { interactive: false }); } catch { placeCard($("#cd"), m).catch(e => show($("#cd"), empty(e.message))); }
   $("#pw").onclick = () => formDialog("Change password", [{ name: "current", label: "Current password", type: "password", required: 1, auto: "current-password", wide: 1 }, { name: "new", label: "New password", type: "password", required: 1, minlength: 10, auto: "new-password", wide: 1 }], async fd => toast((await api("/api/auth/password", { body: plain(fd) })).message));
   $("#em").onclick = e => busy(e.target, async () => { toast((await api("/api/member/preferences", { body: { email_consent: !m.email_consent } })).message); m.email_consent = !m.email_consent; e.target.textContent = m.email_consent ? "Turn off emails" : "Turn on emails" });
   const nt = $("#nt"), loadN = () => list(nt, "/api/member/notifications", i => { queueMicrotask(() => $$("[data-n]", nt).forEach(b => b.onclick = () => busy(b, async () => { await api("/api/member/notifications/read", { body: { id: +b.dataset.n, read: b.dataset.r === "0" } }); nt.reload() }))); return html`${i.map(n => html`<div class="note ${n.is_read ? "" : "unread"}"><strong>${n.title}</strong><p class="small">${n.link ? html`<a class="link" href="${n.link}">${n.message}</a>` : n.message}</p><span class="muted small">${when(n.created_at)}</span> <button class="btn small" data-n="${n.id}" data-r="${n.is_read}">Mark ${n.is_read ? "unread" : "read"}</button></div>`)}` }, empty("No notifications yet"));
@@ -22,10 +24,24 @@ export async function dashboard() {
 }
 export async function card() {
   const { member: m } = await api("/api/member/dashboard");
-  show(main, html`<div class="wrap mid">${head("Digital ID", "MEMBERSHIP", "CARD", "Anyone can scan the QR code to confirm your membership. Your email and phone number are never shown.")}<div id="cd"></div><div class="row"><button class="btn primary" id="dl">Download card</button><button class="btn" id="sh">Share card</button><button class="btn" id="cp">Copy verification link</button><a class="btn" href="/studio">Use in Studio</a></div></div>`);
-  const c = await placeCard($("#cd"), m), name = m.membership_id + ".png";
-  $("#dl").onclick = e => busy(e.target, async () => download(await blob(c), name)); $("#cp").onclick = () => copy(m.verify_url, "Verification link copied");
-  $("#sh").onclick = e => busy(e.target, async () => { const file = new File([await blob(c)], name, { type: "image/png" }); if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: "My club membership card" }).catch(x => { if (x.name !== "AbortError") throw x }); else { download(file, name); toast("Sharing is not available in this browser, so the card was downloaded.") } });
+  let mode = "cyber", c = null;
+  show(main, html`<div class="wrap mid">${head("Digital ID", "MEMBERSHIP", "CARD", "Anyone can scan the QR code to confirm your membership. Your email and phone number are never shown.")}
+  <div class="tabs" role="group" aria-label="Card style"><button id="mode-cyber" aria-pressed="true">High-Tech Cyber Pass (Animated)</button><button id="mode-classic" aria-pressed="false">Classic Horizontal Card</button></div>
+  <div id="cd"></div>
+  <div class="row"><button class="btn primary" id="dl">Download card</button><button class="btn" id="sh">Share card</button><button class="btn" id="cp">Copy verification link</button><a class="btn" href="/studio">Use in Studio</a></div></div>`);
+  const renderMode = async next => {
+    mode = next;
+    $("#mode-cyber").setAttribute("aria-pressed", mode === "cyber");
+    $("#mode-classic").setAttribute("aria-pressed", mode === "classic");
+    c = mode === "cyber" ? mountAnimatedCyberCard($("#cd"), m, { interactive: true }) : await placeCard($("#cd"), m);
+  };
+  await renderMode("cyber");
+  $("#mode-cyber").onclick = () => renderMode("cyber");
+  $("#mode-classic").onclick = () => renderMode("classic");
+  const name = m.membership_id + ".png";
+  const exportCanvas = () => mode === "cyber" ? cyberMembershipCard(m, 1.5) : Promise.resolve(c);
+  $("#dl").onclick = e => busy(e.target, async () => download(await blob(await exportCanvas()), name)); $("#cp").onclick = () => copy(m.verify_url, "Verification link copied");
+  $("#sh").onclick = e => busy(e.target, async () => { const file = new File([await blob(await exportCanvas())], name, { type: "image/png" }); if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: "My club membership card" }).catch(x => { if (x.name !== "AbortError") throw x }); else { download(file, name); toast("Sharing is not available in this browser, so the card was downloaded.") } });
 }
 export async function earn() {
   show(main, html`<div class="wrap">${head("Activities", "EARN", "POINTS", "Complete an activity, upload your proof, and an administrator will review it. Points are added only after approval.")}<div class="tabs" id="cat" role="group" aria-label="Category"></div><div class="grid three" id="acts"></div></div>`);
