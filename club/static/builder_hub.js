@@ -1,99 +1,89 @@
-// Self-contained AWS Builder Center quick-launch directory matching builder.aws.com navigation.
-import { html } from "./app.js";
-const Raw = html`` .constructor;
+// Independent AWS Builder Center Console Hub matching the homepage's 5-color Console Home tile format.
+import { $$, html } from "./app.js";
+const Raw = html``.constructor;
 
-const ICON = {
-  learn: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
-  students: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>',
-  topics: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg>',
-  cap: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12 4 7.5"/></svg>',
-  hack: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>',
-  tool: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>',
-  work: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="m8 21 4-4 4 4"/><path d="m9 10 2 2 4-4"/></svg>',
-  event: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
-  space: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
-  hero: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
-  users: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
-  wish: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.7.5 1 1.2 1 2v.3h6v-.3c0-.8.3-1.5 1-2A7 7 0 0 0 12 2z"/></svg>',
+// Bold black geometric glyphs inspired by the site's Console Home tiles
+const GLYPH = {
+  workshops: '<svg viewBox="0 0 100 100" fill="none"><rect x="16" y="22" width="68" height="44" rx="6" stroke="#000" stroke-width="11"/><path d="M36 44l10 10 20-20" stroke="#000" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 78h44" stroke="#000" stroke-width="11" stroke-linecap="round"/></svg>',
+  articles: '<svg viewBox="0 0 100 100" fill="none"><path d="M24 18h36l16 16v48H24z" stroke="#000" stroke-width="10" stroke-linejoin="round"/><path d="M36 48h28M36 64h20" stroke="#000" stroke-width="10" stroke-linecap="round"/></svg>',
+  hackathons: '<svg viewBox="0 0 100 100" fill="none"><path d="M27 35A15 15 0 1 0 27 65C39 65 41 59 50 59C59 59 61 65 73 65A15 15 0 1 0 73 35C61 35 59 41 50 41C41 41 39 35 27 35Z" fill="#000" transform="rotate(45 50 50)"/></svg>',
+  events: '<svg viewBox="0 0 100 100" fill="none"><g fill="#000"><circle cx="50" cy="50" r="13"/><circle cx="27" cy="27" r="11"/><circle cx="73" cy="27" r="11"/><circle cx="27" cy="73" r="11"/><circle cx="73" cy="73" r="11"/></g></svg>',
+  groups: '<svg viewBox="0 0 100 100" fill="none"><path fill="#000" fill-rule="evenodd" d="M32 19C24 19 19 24 19 32C19 39 24 43 24 50C24 57 19 61 19 68C19 76 24 81 32 81C39 81 43 76 50 76C57 76 61 81 68 81C76 81 81 76 81 68C81 61 76 57 76 50C76 43 81 39 81 32C81 24 76 19 68 19C61 19 57 24 50 24C43 24 39 19 32 19ZM50 36A14 14 0 1 0 50 64A14 14 0 1 0 50 36Z"/></svg>',
+  students: '<svg viewBox="0 0 100 100" fill="none"><path d="M50 20 14 38l36 18 36-18-36-18Z" fill="#000"/><path d="M26 48v18c0 9 11 16 24 16s24-7 24-16V48" stroke="#000" stroke-width="10" stroke-linecap="round"/></svg>',
+  toolbox: '<svg viewBox="0 0 100 100" fill="none"><g fill="#000"><path d="M45 20 20 45A17.7 17.7 0 0 1 45 20Z"/><path d="M80 45 55 20A17.7 17.7 0 0 1 80 45Z"/><path d="M55 80 80 55A17.7 17.7 0 0 1 55 80Z"/><path d="M20 55 45 80A17.7 17.7 0 0 1 20 55Z"/></g></svg>',
+  capabilities: '<svg viewBox="0 0 100 100" fill="none"><polygon points="50,16 82,34 82,66 50,84 18,66 18,34" stroke="#000" stroke-width="10" stroke-linejoin="round"/><circle cx="50" cy="50" r="12" fill="#000"/></svg>',
+  spaces: '<svg viewBox="0 0 100 100" fill="none"><g stroke="#000" stroke-width="15" stroke-linecap="butt"><path d="M48 21A27 27 0 0 1 21 48"/><path d="M52 79A27 27 0 0 1 79 52"/></g></svg>',
+  courses: '<svg viewBox="0 0 100 100" fill="none"><path d="M20 24h26c6 0 10 4 10 10v44c-4-4-9-6-15-6H20V24Z" fill="#000"/><path d="M80 24H54c-6 0-10 4-10 10v44c4-4 9-6 15-6h21V24Z" fill="#000" opacity=".75"/></svg>',
 };
 
-export const BUILDER_GROUPS = [
-  {
-    name: "Learn",
-    color: "#0080fc",
-    items: [
-      { label: "Students", desc: "Free cloud & AI paths for students", url: "https://builder.aws.com/learn/students", icon: "students" },
-      { label: "Topics", desc: "Technical guides & cloud deep-dives", url: "https://builder.aws.com/learn/topics", icon: "topics" },
-      { label: "AWS Skill Builder", desc: "Official courses & cloud labs", url: "https://skillbuilder.aws/", icon: "learn" },
-    ],
-  },
-  {
-    name: "Build",
-    color: "#ff9900",
-    items: [
-      { label: "Capabilities", desc: "Explore AWS service capabilities", url: "https://builder.aws.com/build/capabilities", icon: "cap", badge: "New" },
-      { label: "Hackathons", desc: "Global AWS build challenges", url: "https://builder.aws.com/build/hackathons", icon: "hack" },
-      { label: "Toolbox", desc: "Builder tools & SDK resources", url: "https://builder.aws.com/build/toolbox", icon: "tool" },
-      { label: "Workshops", desc: "Step-by-step hands-on labs", url: "https://builder.aws.com/build/workshops", icon: "work" },
-    ],
-  },
-  {
-    name: "Connect",
-    color: "#00e676",
-    items: [
-      { label: "Events", desc: "Live AWS meetups & summits", url: "https://builder.aws.com/connect/events", icon: "event", badge: "New" },
-      { label: "Spaces", desc: "Topic discussions with builders", url: "https://builder.aws.com/connect/spaces", icon: "space" },
-      { label: "Wishlist", desc: "Share & vote on AWS ideas", url: "https://builder.aws.com/wishlist", icon: "wish" },
-    ],
-  },
-  {
-    name: "Community",
-    color: "#b050fc",
-    items: [
-      { label: "Heroes", desc: "AWS Heroes directory", url: "https://builder.aws.com/community/heroes", icon: "hero" },
-      { label: "Community Builders", desc: "Global builder network", url: "https://builder.aws.com/community/community-builders", icon: "users" },
-      { label: "User Groups", desc: "Local developer groups", url: "https://builder.aws.com/community/user-groups", icon: "users" },
-      { label: "Student Builder Groups", desc: "Campus chapters worldwide", url: "https://builder.aws.com/community/student-builder-groups", icon: "students" },
-    ],
-  },
+export const BUILDER_ITEMS = [
+  { name: "Workshops", tag: "Build · Labs", group: "Build", color: "bc-orange", glyph: "workshops", url: "https://builder.aws.com/build/workshops" },
+  { name: "Articles & Topics", tag: "Learn · Guides", group: "Learn", color: "bc-violet", glyph: "articles", url: "https://builder.aws.com/learn/topics" },
+  { name: "AWS Skill Builder", tag: "Courses · Training", group: "Learn", color: "bc-lime", glyph: "courses", url: "https://skillbuilder.aws/" },
+  { name: "Events", tag: "Connect · Live", group: "Connect", color: "bc-pink", glyph: "events", url: "https://builder.aws.com/connect/events" },
+  { name: "Student Groups", tag: "Community · Campus", group: "Community", color: "bc-cobalt", glyph: "groups", url: "https://builder.aws.com/community/student-builder-groups" },
+  { name: "Hackathons", tag: "Build · Challenges", group: "Build", color: "bc-orange", glyph: "hackathons", url: "https://builder.aws.com/build/hackathons" },
+  { name: "Students", tag: "Learn · Free Path", group: "Learn", color: "bc-violet", glyph: "students", url: "https://builder.aws.com/learn/students" },
+  { name: "Toolbox", tag: "Build · Dev Tools", group: "Build", color: "bc-lime", glyph: "toolbox", url: "https://builder.aws.com/build/toolbox" },
+  { name: "Spaces", tag: "Connect · Discussions", group: "Connect", color: "bc-pink", glyph: "spaces", url: "https://builder.aws.com/connect/spaces" },
+  { name: "Capabilities", tag: "Build · Services", group: "Build", color: "bc-cobalt", glyph: "capabilities", url: "https://builder.aws.com/build/capabilities" },
 ];
 
 export function builderHubHtml(compact = false) {
-  return html`
-    <section class="bh-hub" aria-label="AWS Builder Center Hub">
-      <div class="bh-head">
-        <div class="bh-title">
-          <img src="/sbg-logo.svg" alt="" width="28" height="28">
-          <div>
-            <h2>AWS Builder Center — Direct Access</h2>
-            <p class="muted small">${compact ? "Jump straight into official AWS workshops, hackathons, courses, spaces, and student groups." : "Every section from the official AWS Builder Center portal — click any card to open directly on builder.aws.com."}</p>
-          </div>
-        </div>
-        <a class="btn small primary" href="https://builder.aws.com/" target="_blank" rel="noopener">Open Builder Center ↗</a>
+  const list = compact ? BUILDER_ITEMS.slice(0, 5) : BUILDER_ITEMS;
+  const groups = ["All", "Learn", "Build", "Connect", "Community"];
+  const grid = items => items.map(it => html`
+    <a class="bc-card" href="${it.url}" target="_blank" rel="noopener noreferrer">
+      <div class="bc-glyph ${it.color}" aria-hidden="true">${new Raw(GLYPH[it.glyph])}</div>
+      <div class="bc-meta">
+        <span class="bc-name"><span>${it.name}</span><span class="bc-arr" aria-hidden="true">↗</span></span>
+        <span class="bc-tag">${it.tag}</span>
       </div>
-      <div class="bh-groups">
-        ${BUILDER_GROUPS.map(g => html`
-          <div class="bh-group">
-            <div class="bh-glabel"><i style="background:${g.color}"></i>${g.name}</div>
-            <div class="bh-list">
-              ${g.items.map(it => html`
-                <a class="bh-item" href="${it.url}" target="_blank" rel="noopener noreferrer">
-                  <span class="bh-left">
-                    <span class="bh-ico" style="color:${g.color}" aria-hidden="true">${new Raw(ICON[it.icon])}</span>
-                    <span class="bh-meta">
-                      <b>${it.label}</b>
-                      <small>${it.desc}</small>
-                    </span>
-                  </span>
-                  <span class="row" style="gap:6px">
-                    ${it.badge ? html`<span class="bh-new">${it.badge}</span>` : ""}
-                    <span class="bh-ext" aria-hidden="true">↗</span>
-                  </span>
-                </a>
-              `)}
-            </div>
+    </a>
+  `);
+
+  queueMicrotask(() => {
+    $$(".bc-tabs").forEach(bar => {
+      const box = bar.closest(".bc-console")?.querySelector(".bc-grid");
+      if (!box || bar.dataset.wired) return;
+      bar.dataset.wired = "1";
+      $$("button", bar).forEach(b => b.onclick = () => {
+        $$("button", bar).forEach(x => x.setAttribute("aria-pressed", x === b));
+        const g = b.dataset.g;
+        const filtered = g === "All" ? list : BUILDER_ITEMS.filter(it => it.group === g);
+        box.innerHTML = "";
+        const tmp = document.createElement("div");
+        tmp.innerHTML = String(html`${grid(filtered)}`);
+        box.append(...tmp.childNodes);
+      });
+    });
+  });
+
+  return html`
+    <section class="bc-console" aria-label="AWS Builder Center Console">
+      <div class="bc-nav">
+        <div class="bc-nav-l">
+          <span class="bc-aws"><img src="/aws-logo.svg" alt="AWS"></span>
+          <span class="bc-svc">Builder Center</span>
+        </div>
+        <div class="bc-nav-r">
+          <span class="bc-pill"><span class="bc-dot" aria-hidden="true"></span>builder.aws.com</span>
+          <a class="bc-pill" href="https://builder.aws.com/" target="_blank" rel="noopener noreferrer">Open Portal ↗</a>
+        </div>
+      </div>
+      <div class="bc-body">
+        <div class="bc-sub">
+          <div class="bc-title-g">
+            <h2 class="bc-title">Builder Center</h2>
+            <span class="bc-badge">Official AWS Links</span>
           </div>
-        `)}
+          ${compact ? "" : html`
+            <div class="bc-tabs" role="group" aria-label="Filter Builder Center">
+              ${groups.map((g, i) => html`<button class="bc-tab" data-g="${g}" aria-pressed="${!i}">${g}</button>`)}
+            </div>
+          `}
+        </div>
+        <div class="bc-grid">${grid(list)}</div>
       </div>
     </section>
   `;

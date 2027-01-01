@@ -7,7 +7,7 @@ from werkzeug.exceptions import HTTPException
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from . import db, util
-from .security import ApiError, Limiter, check_origin, load_session
+from .security import ApiError, Limiter, check_origin, hash_password, load_session
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGES = {"/about": ("about", "About Us"), "/team": ("team", "Our Team"), "/join": ("join", "Join the Community"), "/login": ("login", "Member Login"),
@@ -35,6 +35,19 @@ def create_app(**config):
     app.config.update(config)
     app.config["UPLOAD_DIR"].mkdir(parents=True, exist_ok=True)
     db.init(app.config["DB_PATH"])
+    # Optional env-var Super Admin bootstrap for read-only/ephemeral hosts like Vercel (only runs when 0 admins exist)
+    sup_email = os.environ.get("SUPER_ADMIN_EMAIL", "").strip().lower()
+    sup_pw = os.environ.get("SUPER_ADMIN_PASSWORD", "")
+    if sup_email and sup_pw and not app.config.get("TESTING"):
+        c = db.connect(app.config["DB_PATH"])
+        try:
+            if not db.scalar(c, "SELECT 1 FROM admins WHERE role='super_admin'"):
+                c.execute(
+                    "INSERT INTO admins(name,email,password_hash,role,must_change_password,created_at) VALUES(?,?,?,?,0,?)",
+                    (os.environ.get("SUPER_ADMIN_NAME", "Zaveriya Mulla"), sup_email, hash_password(sup_pw), "super_admin", db.now()),
+                )
+        finally:
+            c.close()
     app.extensions["limiter"] = Limiter()
     if flag("TRUST_PROXY", "1" if on_vercel else "0"):
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
